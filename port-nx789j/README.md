@@ -27,13 +27,13 @@ Git 数据写工具已启用。将本 README 与 workflow 一起推送到 `ci/ke
 
 ## 运行记录
 
-- 2026-12-28：首轮 run `52297687139` 未获得 runner，任务在 15 分钟后被取消。检查标注为 `The job was not acquired by Runner of type hosted even after multiple attempts`，附注提示 `macos arm64` runner 容量紧张。已改用 x64 的 `macos-26`（镜像自带 Xcode 26.6）并重新触发。
+- 2026-12-28：首轮 run `52297687139` 未获得 runner，任务在 15 分钟后被取消。检查标注为 `The job was not acquired by Runner of type hosted even after multiple attempts`，附注提示 `macos arm64` runner 容量紧张。曾改用 `macos-26` 并重新触发，但后来核对标签表发现它仍是 arm64。
 
-- 2026-12-28：改用 `macos-26` 后 run `52302019684` 排队超过 5 分钟仍未被 runner 领取（job `161750984424`，`runner_id: null`）。已改回标准 x64 的 `macos-15`，并在构建前显式 `xcode-select` 到镜像自带的 Xcode 26.3。
+- 2026-12-28：核对 actions/runner-images 标签表后确认：`macos-latest`、`macos-15`、`macos-26` 实际都指向 **arm64** 镜像；x64 镜像是 `macos-latest-large`、`macos-26-intel`、`macos-26-large`、`macos-15-large`、`macos-15-intel`。因此前三次排队都落在 arm64 池。已改为标准 x64 的 `macos-15-intel`，并在构建前显式 `xcode-select` 到镜像自带的 Xcode 26.3。
 
 ## Workflow 说明
 
-- runner：`macos-15`（x64，镜像自带 Xcode 26.3；默认 Xcode 16.4，workflow 会显式选择 26.3）；新增“Select Xcode 26”和“Verify Xcode 26”步骤。
+- runner：`macos-15-intel`（x64，镜像自带 Xcode 26.3；默认 Xcode 16.4，workflow 会显式选择 26.3）；新增“Select Xcode 26”和“Verify Xcode 26”步骤。
 - 安装 `make`、`unifdef`、`coreutils`；若 macOS 自带 `readlink` 不支持 `-f`，给 `tools/mk-ath12k.sh` 注入 GNU `readlink` shim。
 - 所有命令 tee 到 `kernel-build.log`；即使失败也上传日志。
 - 首次运行约需数十分钟到数小时；上传产物保留 14 天。

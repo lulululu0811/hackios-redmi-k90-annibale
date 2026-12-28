@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build-kernel:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 360
     env:
       BUILD_LOG: ${{ github.workspace }}/kernel-build.log
