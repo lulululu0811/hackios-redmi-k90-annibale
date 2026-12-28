@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build-kernel:
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 360
     env:
       BUILD_LOG: ${{ github.workspace }}/kernel-build.log
@@ -41,6 +41,17 @@ jobs:
             sysctl -n hw.ncpu
             df -h /
           } 2>&1 | tee -a "$BUILD_LOG"
+
+      - name: Verify Xcode 26
+        run: |
+          set -euo pipefail
+          version=$(xcodebuild -version | awk '/^Xcode / {print $2}')
+          echo "Selected Xcode: $version" | tee -a "$BUILD_LOG"
+          case "$version" in
+            26.*) ;;
+            *) echo "Xcode 26 is required, got: $version" | tee -a "$BUILD_LOG"; exit 1 ;;
+          esac
+          xcrun --sdk iphoneos --show-sdk-version | tee -a "$BUILD_LOG"
 
       - name: Install build dependencies
         run: |

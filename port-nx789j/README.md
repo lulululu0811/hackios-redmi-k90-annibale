@@ -25,9 +25,13 @@ Git 数据写工具已启用。将本 README 与 workflow 一起推送到 `ci/ke
 2. 推送两个文件：`.github/workflows/kernel-baseline.yml`、`port-nx789j/README.md`。
 3. 推送后 workflow 在 macOS runner 上启动；构建结果见该仓库 Actions 页面。
 
+## 运行记录
+
+- 2026-12-28：首轮 run `52297687139` 未获得 runner，任务在 15 分钟后被取消。检查标注为 `The job was not acquired by Runner of type hosted even after multiple attempts`，附注提示 `macos arm64` runner 容量紧张。已改用 x64 的 `macos-26`（镜像自带 Xcode 26.6）并重新触发。
+
 ## Workflow 说明
 
-- runner：`macos-latest`；`timeout-minutes: 360`。
+- runner：`macos-26`（x64，默认 Xcode 26.6）；新增步骤检查 Xcode 26 并打印 `iphoneos` SDK 版本。
 - 安装 `make`、`unifdef`、`coreutils`；若 macOS 自带 `readlink` 不支持 `-f`，给 `tools/mk-ath12k.sh` 注入 GNU `readlink` shim。
 - 所有命令 tee 到 `kernel-build.log`；即使失败也上传日志。
 - 首次运行约需数十分钟到数小时；上传产物保留 14 天。
