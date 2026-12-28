@@ -31,9 +31,11 @@ Git 数据写工具已启用。将本 README 与 workflow 一起推送到 `ci/ke
 
 - 2026-12-28：核对 actions/runner-images 标签表后确认：`macos-latest`、`macos-15`、`macos-26` 实际都指向 **arm64** 镜像；x64 镜像是 `macos-latest-large`、`macos-26-intel`、`macos-26-large`、`macos-15-large`、`macos-15-intel`。因此前三次排队都落在 arm64 池。已改为标准 x64 的 `macos-15-intel`，并在构建前显式 `xcode-select` 到镜像自带的 Xcode 26.3。
 
+- 2026-12-28：`macos-15-intel` 的 run `52305343194`（job `161762172669`）也在 15 分钟后被取消，标注同样是 `The job was not acquired by Runner of type hosted even after multiple attempts`。公开仓库普遍报告 macOS hosted runner 容量不足（如 thelfer/tfel#1557、hunterphillips/scout#59、Sanne/incus-spawn#2298）。已改试 `macos-26-intel`（同为标准 x64），并把 Xcode 选择改为自动选择已安装的 Xcode 26.x。
+
 ## Workflow 说明
 
-- runner：`macos-15-intel`（x64，镜像自带 Xcode 26.3；默认 Xcode 16.4，workflow 会显式选择 26.3）；新增“Select Xcode 26”和“Verify Xcode 26”步骤。
+- runner：`macos-26-intel`（x64，默认 Xcode 26.6）；新增“Select Xcode 26”步骤会自动选择任意已安装的 Xcode 26.x，然后由“Verify Xcode 26”校验。
 - 安装 `make`、`unifdef`、`coreutils`；若 macOS 自带 `readlink` 不支持 `-f`，给 `tools/mk-ath12k.sh` 注入 GNU `readlink` shim。
 - 所有命令 tee 到 `kernel-build.log`；即使失败也上传日志。
 - 首次运行约需数十分钟到数小时；上传产物保留 14 天。
