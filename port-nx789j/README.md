@@ -1,0 +1,33 @@
+# K90 零虚拟机 FairPlay / APNs / NAC 移植 — 构建阶段
+
+## 当前阶段
+
+Stage 0：在公开 fork 上用 GitHub Actions 构建 **未修改的 v0.3.9 K90 内核基线**，先证明 macOS 构建链路可用。
+
+- 目标仓库：`lulululu0811/hackios-redmi-k90-annibale`（公开 fork）
+- 分支：`ci/kernel-baseline`
+- 内核源：`iola1999/hackios-xnu-kernel-redmi-k90-annibale` @ `2e41e14988f7c60a456a567a0230074489e6ae61`（v0.3.9）
+- Workflow：`.github/workflows/kernel-baseline.yml`
+- 触发：推送该 workflow 到 `ci/kernel-baseline`（push 事件）或手动 `workflow_dispatch`
+- 产物：`mach.development.bcm2837` + `kernel-build.log`
+
+## 本机已完成
+
+- v0.3.9 镜像已合成并交付：`D:\hackios-k90\upgrade-v0.3.9\`，尚未刷入。
+- 参考仓库与 K90 源码已 clone 到 `D:\hackios-k90\ref-nx789j-src`、`D:\hackios-k90\k90-userland-039`、`D:\hackios-k90\k90-kernel-039`。
+- 设计依据：内核构建需要 macOS + Xcode（`xnu26/apply.sh` → `deps-macos.sh` → `exporthdrs` → `stage2` → `mk-ath12k.sh` → `build-macos.sh`）；用户态完整构建需要 iOS 26 的 `ios26` 树，后续阶段单独处理。
+
+## 推送
+
+Git 数据写工具已启用。将本 README 与 workflow 一起推送到 `ci/kernel-baseline`（从 `main` 创建），push 即触发 macOS 构建。首次运行如失败，按 Actions 日志修 workflow，再继续 Stage 1。
+
+1. 创建分支 `ci/kernel-baseline`。
+2. 推送两个文件：`.github/workflows/kernel-baseline.yml`、`port-nx789j/README.md`。
+3. 推送后 workflow 在 macOS runner 上启动；构建结果见该仓库 Actions 页面。
+
+## Workflow 说明
+
+- runner：`macos-latest`；`timeout-minutes: 360`。
+- 安装 `make`、`unifdef`、`coreutils`；若 macOS 自带 `readlink` 不支持 `-f`，给 `tools/mk-ath12k.sh` 注入 GNU `readlink` shim。
+- 所有命令 tee 到 `kernel-build.log`；即使失败也上传日志。
+- 首次运行约需数十分钟到数小时；上传产物保留 14 天。
