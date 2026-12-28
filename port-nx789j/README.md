@@ -29,9 +29,11 @@ Git 数据写工具已启用。将本 README 与 workflow 一起推送到 `ci/ke
 
 - 2026-12-28：首轮 run `52297687139` 未获得 runner，任务在 15 分钟后被取消。检查标注为 `The job was not acquired by Runner of type hosted even after multiple attempts`，附注提示 `macos arm64` runner 容量紧张。已改用 x64 的 `macos-26`（镜像自带 Xcode 26.6）并重新触发。
 
+- 2026-12-28：改用 `macos-26` 后 run `52302019684` 排队超过 5 分钟仍未被 runner 领取（job `161750984424`，`runner_id: null`）。已改回标准 x64 的 `macos-15`，并在构建前显式 `xcode-select` 到镜像自带的 Xcode 26.3。
+
 ## Workflow 说明
 
-- runner：`macos-26`（x64，默认 Xcode 26.6）；新增步骤检查 Xcode 26 并打印 `iphoneos` SDK 版本。
+- runner：`macos-15`（x64，镜像自带 Xcode 26.3；默认 Xcode 16.4，workflow 会显式选择 26.3）；新增“Select Xcode 26”和“Verify Xcode 26”步骤。
 - 安装 `make`、`unifdef`、`coreutils`；若 macOS 自带 `readlink` 不支持 `-f`，给 `tools/mk-ath12k.sh` 注入 GNU `readlink` shim。
 - 所有命令 tee 到 `kernel-build.log`；即使失败也上传日志。
 - 首次运行约需数十分钟到数小时；上传产物保留 14 天。

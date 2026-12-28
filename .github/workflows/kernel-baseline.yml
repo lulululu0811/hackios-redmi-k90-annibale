@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build-kernel:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 360
     env:
       BUILD_LOG: ${{ github.workspace }}/kernel-build.log
@@ -41,6 +41,17 @@ jobs:
             sysctl -n hw.ncpu
             df -h /
           } 2>&1 | tee -a "$BUILD_LOG"
+
+      - name: Select Xcode 26
+        run: |
+          set -euo pipefail
+          if [ ! -d /Applications/Xcode_26.3.app ]; then
+            echo "Xcode 26.3 not found on this image" | tee -a "$BUILD_LOG"
+            ls -d /Applications/Xcode_*.app 2>/dev/null | tee -a "$BUILD_LOG" || true
+            exit 1
+          fi
+          sudo xcode-select -s /Applications/Xcode_26.3.app
+          echo "Selected Xcode: /Applications/Xcode_26.3.app" | tee -a "$BUILD_LOG"
 
       - name: Verify Xcode 26
         run: |
